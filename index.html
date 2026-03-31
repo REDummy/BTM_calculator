@@ -1,0 +1,218 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <title>Average Calculator</title>
+
+        <style>
+            body {
+                background: #1e1e1e;
+                color: white;
+                font-family: Segoe UI;
+                text-align: center;
+            }
+
+            h1 {
+                margin-top: 20px;
+            }
+
+            .grid {
+                display: inline-grid;
+                grid-template-columns: 60px 100px 100px 100px;
+                gap: 6px;
+                margin-top: 20px;
+            }
+
+            input {
+                background: #2d2d2d;
+                color: white;
+                border: none;
+                padding: 8px;
+                text-align: center;
+                outline: none;
+            }
+
+            input:focus {
+                outline: 2px solid #4caf50;
+            }
+
+            button {
+                margin: 10px;
+                padding: 10px 15px;
+                border: none;
+                color: white;
+                cursor: pointer;
+            }
+
+            .calc {
+                background: #4caf50;
+            }
+            .reset {
+                background: #e53935;
+            }
+            .set {
+                background: #1e88e5;
+            }
+
+            #result {
+                margin-top: 15px;
+                white-space: pre-line;
+            }
+        </style>
+    </head>
+
+    <body>
+        <h1>Average Calculator</h1>
+
+        <div class="grid" id="grid"></div>
+
+        <div>
+            <button class="set" onclick="set100()">Set 100</button>
+            <button class="reset" onclick="resetFields()">Reset</button>
+            <button class="calc" onclick="calculate()">Calculate</button>
+        </div>
+
+        <div id="result"></div>
+
+        <script>
+            const rows = 5;
+            const cols = 3;
+
+            const grid = document.getElementById("grid");
+
+            // ---------- HEADERS ----------
+            ["Item", "Score", "Minutes", "Seconds"].forEach((h) => {
+                const div = document.createElement("div");
+                div.textContent = h;
+                grid.appendChild(div);
+            });
+
+            // ---------- CREATE INPUT MATRIX ----------
+            let inputs = [];
+
+            for (let r = 0; r < rows; r++) {
+                // Row label
+                const label = document.createElement("div");
+                label.textContent = r + 1;
+                grid.appendChild(label);
+
+                inputs[r] = [];
+
+                for (let c = 0; c < cols; c++) {
+                    const input = document.createElement("input");
+
+                    input.dataset.row = r;
+                    input.dataset.col = c;
+
+                    grid.appendChild(input);
+                    inputs[r][c] = input;
+                }
+            }
+
+            // ---------- NAVIGATION ----------
+            function focusCell(r, c) {
+                if (r >= 0 && r < rows && c >= 0 && c < cols) {
+                    inputs[r][c].focus();
+                }
+            }
+
+            grid.addEventListener("keydown", function (e) {
+                const target = e.target;
+
+                if (target.tagName !== "INPUT") return;
+
+                let r = parseInt(target.dataset.row);
+                let c = parseInt(target.dataset.col);
+
+                let newR = r;
+                let newC = c;
+
+                switch (e.key) {
+                    case "ArrowDown":
+                        newR++;
+                        break;
+                    case "ArrowUp":
+                        newR--;
+                        break;
+                    case "ArrowRight":
+                        newC++;
+                        break;
+                    case "ArrowLeft":
+                        newC--;
+                        break;
+
+                    case "Enter":
+                        newR++;
+                        if (newR >= rows) {
+                            newR = 0;
+                            newC++;
+                        }
+                        break;
+
+                    default:
+                        return;
+                }
+
+                newR = Math.max(0, Math.min(rows - 1, newR));
+                newC = Math.max(0, Math.min(cols - 1, newC));
+
+                focusCell(newR, newC);
+                e.preventDefault();
+            });
+
+            // ---------- LOGIC ----------
+            function calculate() {
+                let totalScore = 0;
+                let totalTime = 0;
+                let count = 0;
+
+                for (let r = 0; r < rows; r++) {
+                    let s = inputs[r][0].value.trim();
+                    let m = inputs[r][1].value.trim();
+                    let sec = inputs[r][2].value.trim();
+
+                    if (!s && !m && !sec) continue;
+
+                    if (!s) return alert(`Row ${r + 1}: Score missing`);
+                    if (!sec) return alert(`Row ${r + 1}: Seconds missing`);
+
+                    let score = parseFloat(s);
+                    let mins = m ? parseInt(m) : 0;
+                    let secs = parseInt(sec);
+
+                    if (score < 0 || score > 100)
+                        return alert("Score must be 0–100");
+
+                    totalScore += score;
+                    totalTime += mins * 60 + secs;
+                    count++;
+                }
+
+                if (count === 0) return alert("Fill at least one item");
+
+                let avgScore = Math.round(totalScore / count);
+                let avgTime = Math.round(totalTime / count);
+
+                document.getElementById("result").innerText =
+                    `Average Score: ${avgScore}
+Average Time: ${avgTime} sec
+Items: ${count}`;
+            }
+
+            function resetFields() {
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        inputs[r][c].value = "";
+                    }
+                }
+                document.getElementById("result").innerText = "";
+            }
+
+            function set100() {
+                for (let r = 0; r < rows; r++) {
+                    inputs[r][0].value = "100";
+                }
+            }
+        </script>
+    </body>
+</html>
